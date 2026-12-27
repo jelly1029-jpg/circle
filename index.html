@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARCANA DECK｜竹北 39 歲專屬魔法牌陣</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Google Fonts：Cinzel（羅馬數字與魔法標題）、Noto Serif TC（典雅明體）、Noto Sans TC -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Noto+Sans+TC:wght@300;400;500;600&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- 載入 Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                        serif: ['"Noto Serif TC"', 'serif'],
+                        magic: ['"Cinzel"', 'serif']
+                    },
+                    colors: {
+                        abyss: '#0A0814',
+                        velvet: '#141026',
+                        cardbg: '#1A1430',
+                        gold: '#E6C27A',
+                        golddim: '#B89146',
+                        ivory: '#F5EFE6',
+                        crimson: '#B52B27',
+                        amethyst: '#8B6BFF',
+                        jade: '#34D399'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 深邃星河背景與微光星塵 */
+        body {
+            background-color: #0A0814;
+            background-image:
+                radial-gradient(circle at 18% 12%, rgba(139, 107, 255, 0.18) 0%, transparent 42%),
+                radial-gradient(circle at 82% 85%, rgba(230, 194, 122, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 50% 45%, rgba(181, 43, 39, 0.08) 0%, transparent 55%);
+            color: #F5EFE6;
+            overflow-x: hidden;
+        }
+
+        /* 細微星點背景層 */
+        .starfield {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image:
+                radial-gradient(1.5px 1.5px at 12% 24%, rgba(230, 194, 122, 0.65), transparent),
+                radial-gradient(1px 1px at 28% 72%, rgba(255, 255, 255, 0.5), transparent),
+                radial-gradient(1.5px 1.5px at 45% 15%, rgba(255, 255, 255, 0.45), transparent),
+                radial-gradient(2px 2px at 70% 30%, rgba(230, 194, 122, 0.55), transparent),
+                radial-gradient(1px 1px at 84% 62%, rgba(255, 255, 255, 0.5), transparent),
+                radial-gradient(1.5px 1.5px at 92% 18%, rgba(139, 107, 255, 0.6), transparent),
+                radial-gradient(1px 1px at 18% 88%, rgba(230, 194, 122, 0.45), transparent),
+                radial-gradient(1.5px 1.5px at 62% 84%, rgba(255, 255, 255, 0.4), transparent);
+            animation: twinkle 6s ease-in-out infinite alternate;
+        }
+        @keyframes twinkle {
+            0% { opacity: 0.45; }
+            100% { opacity: 0.95; }
+        }
+
+        /* 燙金魔法牌外框與四角雕花感 */
+        .arcana-frame {
+            background: linear-gradient(160deg, rgba(30, 23, 56, 0.96) 0%, rgba(18, 13, 36, 0.98) 100%);
+            border: 1.5px solid rgba(230, 194, 122, 0.45);
+            box-shadow:
+                0 25px 60px -15px rgba(0, 0, 0, 0.75),
+                0 0 35px -10px rgba(230, 194, 122, 0.22),
+                inset 0 0 0 6px rgba(10, 8, 20, 0.55),
+                inset 0 0 0 7px rgba(230, 194, 122, 0.22);
+        }
+
+        /* 魔法牌背樣式 */
+        .arcana-back {
+            background: radial-gradient(circle at 50% 50%, #241B47 0%, #110C22 72%, #0B0817 100%);
+            border: 1.5px solid rgba(230, 194, 122, 0.65);
+            box-shadow:
+                0 20px 50px -12px rgba(0, 0, 0, 0.85),
+                0 0 28px -6px rgba(230, 194, 122, 0.3),
+                inset 0 0 0 7px rgba(14, 10, 28, 0.85),
+                inset 0 0 0 8px rgba(230, 194, 122, 0.35);
+        }
+
+        /* 3D 翻牌透視容器 */
+        .card-scene {
+            perspective: 1400px;
+        }
+        .card-3d-inner {
+            position: relative;
+            width: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .card-3d-inner.is-flipped {
+            transform: rotateY(180deg);
+        }
+        .card-face {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .card-face-back {
+            position: absolute;
+            inset: 0;
+            transform: rotateY(180deg);
+        }
+
+        /* 牌陣展開三張牌懸浮互動 */
+        .spread-card {
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+        }
+        .spread-card:hover {
+            transform: translateY(-14px) scale(1.04) !important;
+            border-color: #E6C27A;
+            box-shadow: 0 22px 45px -10px rgba(230, 194, 122, 0.38);
+            z-index: 20;
+        }
+
+        /* 魔法選項符文條 */
+        .rune-choice {
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid rgba(230, 194, 122, 0.22);
+            transition: all 0.22s ease;
+        }
+        .rune-choice:hover {
+            background: rgba(230, 194, 122, 0.11);
+            border-color: rgba(230, 194, 122, 0.7);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px -8px rgba(230, 194, 122, 0.32);
+        }
+        .rune-choice.selected {
+            background: linear-gradient(135deg, rgba(230, 194, 122, 0.22) 0%, rgba(139, 107, 255, 0.16) 100%);
+            border-color: #E6C27A;
+            box-shadow: 0 0 20px -4px rgba(230, 194, 122, 0.45);
+        }
+
+        /* 柔光浮動動畫 */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+        .animate-float {
+            animation: floatSlow 4.2s ease-in-out infinite;
+        }
+
+        /* 進場動畫 */
+        @keyframes fadeRise {
+            0% { opacity: 0; transform: translateY(16px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-card {
+            animation: fadeRise 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* 慢速旋轉魔法陣 */
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+            animation: spinSlow 28s linear infinite;
+        }
+
+        /* 搖籤筒與出籤動畫 */
+        @keyframes shakeCylinder {
+            0%, 100% { transform: rotate(0deg) translateY(0); }
+            15% { transform: rotate(-13deg) translateY(-5px); }
+            30% { transform: rotate(13deg) translateY(-2px); }
+            45% { transform: rotate(-11deg) translateY(-6px); }
+            60% { transform: rotate(11deg) translateY(-2px); }
+            75% { transform: rotate(-7deg) translateY(-4px); }
+            90% { transform: rotate(6deg) translateY(-1px); }
+        }
+        .animate-shake {
+            animation: shakeCylinder 0.9s ease-in-out;
+        }
+        @keyframes stickPop {
+            0% { transform: translateY(0); opacity: 0.9; }
+            60% { transform: translateY(-44px); opacity: 1; }
+            100% { transform: translateY(-38px) scale(1.06); opacity: 1; }
+        }
+        .animate-stick-pop {
+            animation: stickPop 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* 直式古風籤詩排版 */
+        .vertical-poem {
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+            letter-spacing: 0.2em;
+        }
+
+        /* SSR 照片星塵封印與解除 */
+        .photo-blur {
+            filter: blur(22px) brightness(0.85) saturate(0.85);
+            transform: scale(1.08);
+            transition: all 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .photo-clear {
+            filter: blur(0px) brightness(1) saturate(1);
+            transform: scale(1);
+            transition: all 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* 隱藏捲軸 */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-gold/30 selection:text-ivory relative">
+
+    <!-- 星空粒子背景 -->
+    <div class="starfield"></div>
+
+    <!-- 頂部極簡導覽列 -->
+    <header class="relative z-20 w-full max-w-2xl mx-auto px-5 pt-5 pb-2 flex items-center justify-between">
+        <button onclick="goHome()" class="flex items-center gap-2.5 group select-none">
+            <div class="w-9 h-9 rounded-full bg-velvet border border-gold/50 shadow-[0_0_15px_rgba(230,194,122,0.2)] flex items-center justify-center text-gold group-hover:scale-105 transition">
+                <i class="ph-fill ph-sparkle text-base"></i>
+            </div>
+            <div class="text-left leading-tight">
+                <span class="font-magic text-sm font-semibold tracking-[0.16em] text-gold block">ARCANA DECK</span>
+                <span class="text-[11px] text-ivory/50">竹北 · 39 歲魔法抽牌求緣</span>
+            </div>
+        </button>
+
+        <!-- 訪客視角：低調小鑰匙（點一下輸入密碼 0707 解鎖後台） -->
+        <button id="btn-admin-unlock" onclick="openAdminAuthModal()" title="版主入口" class="w-9 h-9 rounded-full bg-velvet/80 hover:bg-velvet border border-gold/30 text-gold/55 hover:text-gold shadow-sm transition flex items-center justify-center">
+            <i class="ph ph-key text-base"></i>
+        </button>
+
+        <!-- 版主解鎖後功能列 -->
+        <div id="admin-controls" class="hidden items-center gap-1.5 sm:gap-2 animate-card">
+            <button onclick="demoPassMatch()" title="一鍵達標體驗搖第七籤" class="px-3 py-2 rounded-full bg-crimson/25 hover:bg-crimson/40 border border-gold/40 text-xs font-medium text-gold shadow-sm transition flex items-center gap-1">
+                <span>🏮</span>
+                <span>一鍵試搖</span>
+            </button>
+            <button onclick="openSettingsModal()" title="設定照片與 Google 表單網址" class="px-3 py-2 rounded-full bg-velvet hover:bg-cardbg border border-gold/35 text-xs font-medium text-ivory/90 shadow-sm transition flex items-center gap-1.5">
+                <i class="ph ph-sliders-horizontal text-gold text-sm"></i>
+                <span>設定表單</span>
+            </button>
+            <button onclick="lockAdminMode()" title="鎖定並隱藏後台" class="w-9 h-9 rounded-full bg-velvet hover:bg-crimson/25 border border-gold/30 text-ivory/65 hover:text-gold shadow-sm transition flex items-center justify-center">
+                <i class="ph ph-lock-simple text-base"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- 主內容舞台 -->
+    <main class="relative z-10 flex-1 w-full max-w-xl mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-col justify-center">
+
+        <!-- ==================== 畫面 1：魔法牌陣首頁 ==================== -->
+        <section id="view-welcome" class="animate-card">
+            <div class="arcana-frame rounded-[2rem] p-6 sm:p-9 text-center relative overflow-hidden">
+                <!-- 背景微光魔法陣 SVG -->
+                <svg class="absolute -top-24 -right-24 w-64 h-64 text-gold/[0.06] animate-spin-slow pointer-events-none" viewBox="0 0 200 200" fill="none" stroke="currentColor">
+                    <circle cx="100" cy="100" r="92" stroke-width="1"/>
+                    <circle cx="100" cy="100" r="76" stroke-width="0.8" stroke-dasharray="4 4"/>
+                    <polygon points="100,12 176,144 24,144" stroke-width="0.9"/>
+                    <polygon points="100,188 176,56 24,56" stroke-width="0.9"/>
+                </svg>
+
+                <!-- 身份標籤 -->
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold/10 border border-gold/35 text-xs font-medium text-gold mb-5">
+                    <span class="w-2 h-2 rounded-full bg-gold animate-pulse"></span>
+                    <span>📍 住竹北 · 39 歲女生 · 體驗控</span>
+                </div>
+
+                <!-- 浮動燙金迷你牌卡視覺 -->
+                <div class="relative w-28 h-40 mx-auto mb-6 animate-float">
+                    <div class="absolute inset-0 rounded-2xl arcana-back -rotate-6 opacity-50"></div>
+                    <div class="absolute inset-0 rounded-2xl arcana-back rotate-6 opacity-50"></div>
+                    <div class="relative w-full h-full rounded-2xl arcana-back flex flex-col items-center justify-center p-2.5">
+                        <span class="font-magic text-[9px] tracking-[0.25em] text-gold/75 mb-1">VII · DESTINY</span>
+                        <svg class="w-14 h-14 text-gold" viewBox="0 0 100 100" fill="none" stroke="currentColor">
+                            <circle cx="50" cy="50" r="40" stroke-width="1.2" opacity="0.6"/>
+                            <circle cx="50" cy="50" r="30" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.7"/>
+                            <path d="M50 14 L57 43 L86 50 L57 57 L50 86 L43 57 L14 50 L43 43 Z" fill="rgba(230,194,122,0.18)" stroke-width="1.4"/>
+                            <circle cx="50" cy="50" r="5" fill="#E6C27A"/>
+                        </svg>
+                        <span class="font-serif text-[10px] tracking-[0.2em] text-gold/85 mt-1">雲開月出</span>
+                    </div>
+                </div>
+
+                <h1 class="font-serif text-2xl sm:text-3xl font-semibold text-ivory leading-snug mb-3.5">
+                    先別急著交換照片，<br>抽 10 張<span class="text-gold">魔法牌</span>測我們的緣分？
+                </h1>
+
+                <p class="text-sm text-ivory/70 leading-relaxed max-w-md mx-auto mb-5">
+                    我住竹北，39 歲，熱愛探索新事物的體驗控，相處上真實直爽、不玩猜心遊戲。
+                    憑直覺翻完 10 張魔法牌並搖出<span class="text-gold">東港鎮海宮靈籤</span>；核心共識契合，即刻解除我的照片封印並開啟認識小卡。<strong class="text-ivory font-medium">合拍後期待你能主動、盡快來竹北見面！</strong>
+                </p>
+
+                <!-- 雙向吸引力亮點 -->
+                <div class="flex flex-wrap justify-center gap-2 mb-5">
+                    <span class="px-3 py-1 rounded-full bg-white/[0.05] border border-gold/25 text-[11px] text-ivory/85">✨ 真實直爽、不玩猜心</span>
+                    <span class="px-3 py-1 rounded-full bg-white/[0.05] border border-gold/25 text-[11px] text-ivory/85">🧭 獨立有邊界感、彼此滋養</span>
+                    <span class="px-3 py-1 rounded-full bg-white/[0.05] border border-gold/25 text-[11px] text-ivory/85">🎡 熱愛體驗、好聊不無聊</span>
+                </div>
+
+                <!-- 鎮海宮第七籤緣起彩蛋 -->
+                <div class="max-w-md mx-auto mb-6 px-4 py-3 rounded-2xl bg-crimson/15 border border-gold/30 text-left flex items-center gap-3">
+                    <div class="shrink-0 w-9 h-12 rounded-lg bg-[#F5EAD2] border border-gold text-crimson flex flex-col items-center justify-center font-serif font-bold text-[10px] leading-tight shadow-inner">
+                        <span>第</span><span>七</span><span>籤</span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-ivory/75 leading-relaxed">
+                        <strong class="text-gold">緣起東港鎮海宮・第七籤乙丑：</strong>做這副牌前線上求籤，竟抽出「<em>雲開月出見分明，婚姻皆由天註定，和合清吉萬事成</em>」——於是把這份好運封印進牌陣裡。
+                    </p>
+                </div>
+
+                <!-- 魔法三步預覽 -->
+                <div class="grid grid-cols-3 gap-2.5 mb-7 text-center">
+                    <div class="p-3 rounded-2xl bg-white/[0.03] border border-gold/20">
+                        <div class="text-gold text-lg mb-1">✦</div>
+                        <div class="text-xs font-medium text-ivory mb-0.5">抽取 10 張牌</div>
+                        <div class="text-[11px] text-ivory/50">約 1 分鐘憑直覺</div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-white/[0.03] border border-gold/20">
+                        <div class="text-gold text-lg mb-1">🏮</div>
+                        <div class="text-xs font-medium text-ivory mb-0.5">搖出第七籤</div>
+                        <div class="text-[11px] text-ivory/50">解除照片封印</div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-white/[0.03] border border-gold/20">
+                        <div class="text-gold text-lg mb-1">🚗</div>
+                        <div class="text-xs font-medium text-ivory mb-0.5">表單速約竹北</div>
+                        <div class="text-[11px] text-ivory/50">安心送出認識卡</div>
+                    </div>
+                </div>
+
+                <button onclick="openCardSpread()" class="w-full sm:w-auto px-10 py-4 rounded-full bg-gradient-to-r from-[#D4A754] via-[#E8C882] to-[#C89643] hover:brightness-110 text-abyss text-sm font-semibold tracking-wider shadow-[0_0_28px_rgba(230,194,122,0.38)] transition-all duration-300 hover:-translate-y-0.5 inline-flex items-center justify-center gap-2">
+                    <i class="ph-fill ph-sparkle text-base"></i>
+                    <span>開啟魔法牌陣</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== 畫面 1.5：三張魔法牌扇形抽牌儀式 ==================== -->
+        <section id="view-spread" class="hidden animate-card">
+            <div class="arcana-frame rounded-[2rem] p-6 sm:p-9 text-center">
+                <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-gold/10 border border-gold/30 text-gold text-xs font-medium mb-3">
+                    <i class="ph-fill ph-moon-stars"></i>
+                    <span>儀式開始・憑直覺抽牌</span>
+                </div>
+                <h2 class="font-serif text-xl sm:text-2xl font-semibold text-ivory mb-2">
+                    請憑第一直覺，點選一張魔法牌
+                </h2>
+                <p class="text-xs text-ivory/60 mb-8">
+                    抽中任何一張，都會正式翻開我們的第一道默契牌陣（共 10 張）
+                </p>
+
+                <!-- 三張可點擊的燙金魔法牌背 -->
+                <div class="flex items-center justify-center gap-3 sm:gap-5 py-4 mb-6">
+                    <button type="button" onclick="pickInitialSpread(0)" class="spread-card w-24 sm:w-32 h-36 sm:h-48 rounded-2xl arcana-back -rotate-6 flex flex-col items-center justify-center p-2 cursor-pointer">
+                        <span class="font-magic text-[10px] text-gold/75 tracking-widest mb-2">MOON</span>
+                        <svg class="w-12 h-12 sm:w-14 sm:h-14 text-gold/90" viewBox="0 0 100 100" fill="none" stroke="currentColor">
+                            <circle cx="50" cy="50" r="36" stroke-width="1.2" opacity="0.6"/>
+                            <path d="M58 22 A28 28 0 1 0 58 78 A22 22 0 1 1 58 22 Z" fill="rgba(230,194,122,0.22)" stroke-width="1.4"/>
+                        </svg>
+                        <span class="text-[10px] text-gold/65 mt-2">點擊翻牌</span>
+                    </button>
+
+                    <button type="button" onclick="pickInitialSpread(1)" class="spread-card w-24 sm:w-32 h-36 sm:h-48 rounded-2xl arcana-back -translate-y-3 flex flex-col items-center justify-center p-2 cursor-pointer">
+                        <span class="font-magic text-[10px] text-gold tracking-widest mb-2">DESTINY</span>
+                        <svg class="w-12 h-12 sm:w-14 sm:h-14 text-gold" viewBox="0 0 100 100" fill="none" stroke="currentColor">
+                            <circle cx="50" cy="50" r="38" stroke-width="1.2" opacity="0.7"/>
+                            <circle cx="50" cy="50" r="26" stroke-width="0.9" stroke-dasharray="3 3"/>
+                            <path d="M50 12 L58 42 L88 50 L58 58 L50 88 L42 58 L12 50 L42 42 Z" fill="rgba(230,194,122,0.26)" stroke-width="1.4"/>
+                        </svg>
+                        <span class="text-[10px] text-gold mt-2 font-medium">點擊翻牌</span>
+                    </button>
+
+                    <button type="button" onclick="pickInitialSpread(2)" class="spread-card w-24 sm:w-32 h-36 sm:h-48 rounded-2xl arcana-back rotate-6 flex flex-col items-center justify-center p-2 cursor-pointer">
+                        <span class="font-magic text-[10px] text-gold/75 tracking-widest mb-2">STAR</span>
+                        <svg class="w-12 h-12 sm:w-14 sm:h-14 text-gold/90" viewBox="0 0 100 100" fill="none" stroke="currentColor">
+                            <circle cx="50" cy="50" r="36" stroke-width="1.2" opacity="0.6"/>
+                            <polygon points="50,16 78,66 22,66" fill="rgba(230,194,122,0.14)" stroke-width="1.2"/>
+                            <polygon points="50,84 78,34 22,34" fill="rgba(230,194,122,0.14)" stroke-width="1.2"/>
+                        </svg>
+                        <span class="text-[10px] text-gold/65 mt-2">點擊翻牌</span>
+                    </button>
+                </div>
+
+                <button onclick="goHome()" class="text-xs text-ivory/45 hover:text-gold transition">
+                    先回首頁看看
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== 畫面 2：3D 翻轉魔法卡互動區 ==================== -->
+        <section id="view-chat" class="hidden">
+            <!-- 頂部 10 顆星辰牌陣進度 -->
+            <div class="flex items-center justify-between px-2 mb-4">
+                <div id="star-progress" class="flex items-center gap-1.5 sm:gap-2">
+                    <!-- JS 動態填入 10 顆魔法星辰 -->
+                </div>
+                <div class="font-magic text-xs tracking-[0.2em] text-gold/85">
+                    <span id="card-roman-counter">I</span> / X
+                </div>
+            </div>
+
+            <!-- 3D 魔法卡片容器 -->
+            <div class="card-scene relative">
+                <!-- 底部牌疊層次感 -->
+                <div class="hidden sm:block absolute inset-x-6 -bottom-3 h-8 rounded-b-[2rem] bg-velvet/70 border border-gold/20 -z-10"></div>
+                <div class="hidden sm:block absolute inset-x-12 -bottom-5 h-6 rounded-b-[2rem] bg-velvet/45 border border-gold/10 -z-20"></div>
+
+                <div id="magic-card-inner" class="card-3d-inner">
+                    <!-- 卡片正面：燙金魔法卡面 -->
+                    <div class="card-face arcana-frame rounded-[2rem] p-6 sm:p-8 flex flex-col justify-between min-h-[470px] relative overflow-hidden">
+                        <!-- 卡片四角星芒裝飾 -->
+                        <span class="absolute top-3.5 left-4 text-gold/50 text-xs pointer-events-none">✦</span>
+                        <span class="absolute top-3.5 right-4 text-gold/50 text-xs pointer-events-none">✦</span>
+                        <span class="absolute bottom-3.5 left-4 text-gold/50 text-xs pointer-events-none">✦</span>
+                        <span class="absolute bottom-3.5 right-4 text-gold/50 text-xs pointer-events-none">✦</span>
+
+                        <div>
+                            <!-- 卡面頂部：羅馬數字 + 牌名徽章 -->
+                            <div class="text-center pb-4 mb-5 border-b border-gold/20">
+                                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold/10 border border-gold/30 text-[11px] text-gold mb-2.5">
+                                    <span id="card-chapter-icon">✨</span>
+                                    <span id="card-arcana-name" class="font-serif tracking-wider font-medium">同頻共鳴</span>
+                                </div>
+                                <div class="flex items-center justify-center gap-3 text-gold/55 text-[10px] font-magic tracking-[0.25em]">
+                                    <span class="w-8 h-[1px] bg-gold/30"></span>
+                                    <span id="card-arcana-en">I · THE RESONANCE</span>
+                                    <span class="w-8 h-[1px] bg-gold/30"></span>
+                                </div>
+                            </div>
+
+                            <!-- 卡片提問內容 -->
+                            <h2 id="card-question" class="font-serif text-lg sm:text-xl font-semibold text-ivory leading-relaxed text-center mb-6 px-1">
+                                <!-- JS 動態填入 -->
+                            </h2>
+
+                            <!-- 魔法符文選項 -->
+                            <div id="card-options" class="space-y-2.5">
+                                <!-- JS 動態填入 -->
+                            </div>
+                        </div>
+
+                        <!-- 卡片底部控制 -->
+                        <div class="mt-6 pt-4 border-t border-gold/15 flex items-center justify-between text-xs text-ivory/50">
+                            <button id="btn-prev-card" onclick="prevCard()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-white/5 hover:text-gold transition disabled:opacity-25 disabled:pointer-events-none">
+                                <i class="ph ph-arrow-left"></i>
+                                <span>回上一張牌</span>
+                            </button>
+                            <span class="text-[11px] text-gold/60 tracking-wide">點選即刻翻出下一張 ✦</span>
+                        </div>
+                    </div>
+
+                    <!-- 卡片背面：3D 翻牌過場時露出的燙金魔法陣 -->
+                    <div class="card-face card-face-back arcana-back rounded-[2rem] flex flex-col items-center justify-center p-8 text-center">
+                        <svg class="w-36 h-36 text-gold/85 mb-4" viewBox="0 0 120 120" fill="none" stroke="currentColor">
+                            <circle cx="60" cy="60" r="52" stroke-width="1.2" opacity="0.6"/>
+                            <circle cx="60" cy="60" r="42" stroke-width="0.9" stroke-dasharray="4 4" opacity="0.75"/>
+                            <polygon points="60,12 102,84 18,84" fill="rgba(230,194,122,0.1)" stroke-width="1.2"/>
+                            <polygon points="60,108 102,36 18,36" fill="rgba(230,194,122,0.1)" stroke-width="1.2"/>
+                            <circle cx="60" cy="60" r="10" fill="rgba(230,194,122,0.28)" stroke-width="1.4"/>
+                        </svg>
+                        <div class="font-magic text-sm tracking-[0.3em] text-gold">ARCANA DECK</div>
+                        <div class="text-xs text-gold/65 mt-1.5 tracking-widest">正在翻開下一張牌…</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 畫面 2.5：鎮海宮靈感・黑金搖籤儀式 ==================== -->
+        <section id="view-draw-lot" class="hidden animate-card">
+            <div class="arcana-frame rounded-[2rem] p-7 sm:p-9 text-center">
+                <!-- 狀態一：點擊搖籤筒 -->
+                <div id="lot-cylinder-stage">
+                    <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-crimson/25 border border-gold/40 text-gold text-xs font-medium mb-3">
+                        <span>🏮</span>
+                        <span>10 張魔法牌陣完成・最終靈籤揭曉</span>
+                    </div>
+                    <h2 class="font-serif text-2xl font-semibold text-ivory mb-2">誠心一搖，抽出我們的緣分籤</h2>
+                    <p class="text-xs sm:text-sm text-ivory/65 max-w-sm mx-auto mb-8 leading-relaxed">
+                        十張牌陣已感應完畢。點擊下方朱金籤筒，看看東港鎮海宮靈籤會為我們指引什麼結果。
+                    </p>
+
+                    <!-- 互動朱紅燙金籤筒 -->
+                    <button type="button" onclick="drawFortuneStick()" class="group relative mx-auto block focus:outline-none mb-7">
+                        <div class="absolute inset-0 rounded-full bg-gold/15 blur-2xl group-hover:bg-gold/25 transition"></div>
+                        <div id="cylinder-wrapper" class="relative w-36 h-48 mx-auto flex flex-col items-center justify-end cursor-pointer">
+                            <!-- 籤枝們 -->
+                            <div class="relative w-24 h-20 flex items-end justify-center gap-1.5 -mb-5 z-0">
+                                <div class="w-2.5 h-16 bg-[#E6C78A] border border-[#9E7735] rounded-t-sm -rotate-12"></div>
+                                <div class="w-2.5 h-18 bg-[#DFBA72] border border-[#9E7735] rounded-t-sm -rotate-6"></div>
+                                <!-- 跳出的主籤 -->
+                                <div id="lucky-stick" class="w-3.5 h-20 bg-gradient-to-b from-crimson via-[#F2D59B] to-[#D4A754] border border-gold rounded-t-sm z-10 shadow-[0_0_12px_rgba(230,194,122,0.65)]"></div>
+                                <div class="w-2.5 h-18 bg-[#DFBA72] border border-[#9E7735] rounded-t-sm rotate-6"></div>
+                                <div class="w-2.5 h-16 bg-[#E6C78A] border border-[#9E7735] rounded-t-sm rotate-12"></div>
+                            </div>
+                            <!-- 筒身 -->
+                            <div class="relative z-10 w-28 h-32 rounded-b-3xl rounded-t-lg bg-gradient-to-b from-[#9E231F] via-[#7A1815] to-[#4A0D0C] border-2 border-gold shadow-[0_18px_35px_rgba(0,0,0,0.65)] flex flex-col items-center justify-center overflow-hidden">
+                                <div class="w-full h-2.5 bg-gold/85 absolute top-3"></div>
+                                <div class="w-full h-2 bg-gold/75 absolute bottom-4"></div>
+                                <div class="w-11 h-14 rounded-lg bg-[#1A090A]/80 border border-gold/80 flex items-center justify-center font-serif text-gold font-bold text-base tracking-widest writing-vertical">
+                                    靈籤
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-5 inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-gold/15 border border-gold/50 text-gold text-xs font-medium group-hover:bg-gold group-hover:text-abyss transition">
+                            <i class="ph-fill ph-sparkle"></i>
+                            <span>點擊籤筒誠心求籤</span>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- 狀態二：展開直式金框靈籤 -->
+                <div id="lot-result-stage" class="hidden animate-card">
+                    <div class="max-w-xs mx-auto rounded-2xl bg-[#F6EFE0] text-[#221E2E] border-2 border-gold shadow-[0_0_40px_rgba(230,194,122,0.28)] p-5 mb-5 relative">
+                        <div class="border border-[#C9A45A] rounded-xl p-4 relative">
+                            <div class="text-center border-b border-[#C9A45A]/50 pb-2 mb-4">
+                                <div class="font-serif text-xs tracking-[0.25em] text-crimson font-semibold">鎮海宮・六十甲子靈籤</div>
+                                <div id="lot-title" class="font-serif text-lg font-bold text-[#221E2E] mt-0.5">第七籤</div>
+                                <div id="lot-subtitle" class="text-[11px] text-[#6B5B45]">乙丑屬金利秋 宜其西方</div>
+                            </div>
+
+                            <!-- 直式四句籤詩 -->
+                            <div class="flex justify-center items-center py-2 mb-3">
+                                <div class="flex flex-row-reverse gap-3 sm:gap-4 font-serif text-lg sm:text-xl font-bold text-[#1F1A24] leading-none">
+                                    <div id="lot-poem-1" class="vertical-poem">雲開月出見分明</div>
+                                    <div id="lot-poem-2" class="vertical-poem">不須進退向前程</div>
+                                    <div id="lot-poem-3" class="vertical-poem">婚姻皆由天註定</div>
+                                    <div id="lot-poem-4" class="vertical-poem">和合清吉萬事成</div>
+                                </div>
+                            </div>
+
+                            <!-- 朱紅印章 -->
+                            <div class="flex justify-end mt-2">
+                                <span id="lot-seal" class="inline-block px-2.5 py-1 border-2 border-crimson text-crimson font-serif text-xs font-bold tracking-widest rounded-sm -rotate-6">
+                                    和合清吉
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p id="lot-explanation" class="text-xs sm:text-sm text-ivory/80 leading-relaxed max-w-sm mx-auto mb-6">
+                        <!-- JS 動態填入解籤說明 -->
+                    </p>
+
+                    <button type="button" onclick="proceedAfterLot()" class="w-full sm:w-auto px-9 py-3.5 rounded-full bg-gradient-to-r from-[#D4A754] via-[#E8C882] to-[#C89643] hover:brightness-110 text-abyss text-sm font-semibold shadow-[0_0_25px_rgba(230,194,122,0.35)] transition">
+                        <span id="btn-after-lot-text">承接好籤，解除照片封印 ✨</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 畫面 3A：抽出第七籤・SSR 燙金照片卡與 Google 表單 ==================== -->
+        <section id="view-matched" class="hidden animate-card">
+            <div class="arcana-frame rounded-[2rem] p-6 sm:p-8 text-center">
+                <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-jade/15 border border-jade/40 text-jade text-xs font-semibold mb-3">
+                    <i class="ph-fill ph-sparkle"></i>
+                    <span>第七籤認證・核心條件全數契合（默契 <span id="match-percent">96</span>%）</span>
+                </div>
+                <h2 class="font-serif text-xl sm:text-2xl font-semibold text-ivory mb-4">
+                    雲開月出，恭喜解除我的魔法卡封印
+                </h2>
+
+                <!-- 7 大核心達標徽章 -->
+                <div id="core-pass-badges" class="flex flex-wrap justify-center gap-1.5 mb-6">
+                    <!-- JS 動態填入 -->
+                </div>
+
+                <!-- SSR 燙金魔法卡照片區 -->
+                <div class="max-w-[260px] mx-auto rounded-[1.5rem] p-2.5 bg-gradient-to-b from-gold via-[#9C7232] to-gold shadow-[0_18px_45px_rgba(230,194,122,0.28)] mb-6">
+                    <div class="bg-velvet rounded-[1.15rem] p-2.5">
+                        <div class="flex items-center justify-between text-[10px] font-magic tracking-widest text-gold mb-2 px-1">
+                            <span>SSR · DESTINY</span>
+                            <span>NO. 07</span>
+                        </div>
+                        <div class="relative aspect-[4/5] rounded-xl overflow-hidden bg-abyss cursor-pointer group" onclick="revealHostPhoto()">
+                            <img id="host-photo-img" src="" alt="她的照片" class="w-full h-full object-cover photo-blur" onerror="this.src='./me.jpg'">
+                            <!-- 星塵封印層 -->
+                            <div id="polaroid-overlay" class="absolute inset-0 bg-abyss/50 backdrop-blur-[2px] flex flex-col items-center justify-center text-center p-4 transition-opacity duration-500">
+                                <div class="w-12 h-12 rounded-full bg-gold/20 border border-gold text-gold flex items-center justify-center mb-2.5 group-hover:scale-110 transition">
+                                    <i class="ph-fill ph-eye text-xl"></i>
+                                </div>
+                                <span class="font-serif text-sm font-semibold text-gold tracking-wider">輕觸解除星塵封印</span>
+                                <span class="text-[11px] text-ivory/70 mt-1">揭曉我的真實照片</span>
+                            </div>
+                        </div>
+                        <div class="pt-3 pb-1 text-center">
+                            <div id="host-name-display" class="font-serif text-sm font-semibold text-ivory">住竹北的 39 歲女生</div>
+                            <div id="host-bio-display" class="text-[11px] text-ivory/60 mt-0.5 leading-snug">體驗控｜真實直爽，重視相處質感與生活體驗</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5 大默契星能量條 -->
+                <div class="bg-white/[0.035] rounded-2xl p-4 mb-6 border border-gold/20 text-left">
+                    <div class="text-xs font-medium text-gold mb-3 flex items-center gap-1.5">
+                        <i class="ph-fill ph-sparkle"></i>
+                        <span>我們的五維能量默契</span>
+                    </div>
+                    <div id="vibe-bars" class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-2.5 text-xs">
+                        <!-- JS 動態填入 -->
+                    </div>
+                </div>
+
+                <!-- 通關碼與進入認識小卡 -->
+                <div class="p-4 sm:p-5 rounded-2xl bg-crimson/15 border border-gold/35 mb-5 text-left space-y-2.5">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <span class="text-xs font-semibold text-gold flex items-center gap-1.5">
+                            <i class="ph-fill ph-seal-check text-sm"></i>
+                            <span>第七籤專屬通關碼（已自動綁定）</span>
+                        </span>
+                        <button type="button" onclick="copyPassCode()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-velvet border border-gold/45 text-[11px] font-medium text-gold hover:bg-gold hover:text-abyss transition">
+                            <span id="pass-code-text" class="font-mono font-semibold">LOT07-96</span>
+                            <i class="ph ph-copy"></i>
+                        </button>
+                    </div>
+                    <p class="text-xs text-ivory/75 leading-relaxed">
+                        看過我的照片覺得順眼的話，換你花 1 分鐘填寫認識小卡！資料會直接安全傳送給我，若我也覺得有眼緣、條件合拍，會主動透過你留下的 IG 聯繫你 ✨
+                    </p>
+                </div>
+
+                <div class="flex flex-col gap-2.5">
+                    <button type="button" onclick="goToProfileForm()" class="w-full py-4 px-6 rounded-full bg-gradient-to-r from-[#D4A754] via-[#E8C882] to-[#C89643] hover:brightness-110 text-abyss text-sm font-semibold transition shadow-[0_0_25px_rgba(230,194,122,0.35)] flex items-center justify-center gap-2">
+                        <span>我有興趣，填寫我的認識小卡</span>
+                        <i class="ph-bold ph-arrow-right text-base"></i>
+                    </button>
+                    <button type="button" onclick="goHome()" class="w-full py-2.5 rounded-full text-xs text-ivory/45 hover:text-gold transition">
+                        回到首頁
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 畫面 3A-2：站內魔法認識小卡表單（直連 Google 試算表＆雲端硬碟） ==================== -->
+        <section id="view-profile-form" class="hidden animate-card">
+            <div class="arcana-frame rounded-[2rem] p-6 sm:p-8 text-left">
+                <div class="text-center mb-6">
+                    <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-gold/10 border border-gold/35 text-gold text-xs font-medium mb-2.5">
+                        <i class="ph-fill ph-envelope-simple-open"></i>
+                        <span>第七籤限定・遞出認識小卡</span>
+                    </div>
+                    <h2 class="font-serif text-xl sm:text-2xl font-semibold text-ivory">換我認識真實的你</h2>
+                    <p class="text-xs text-ivory/60 mt-1">資料僅供我本人審核參考，不對外公開；合拍會主動加你的 IG</p>
+                </div>
+
+                <form id="applicant-form" onsubmit="submitProfileCard(event)" class="space-y-4">
+                    <!-- 基本資料列 1 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-medium text-gold mb-1">怎麼稱呼你 <span class="text-crimson">*</span></label>
+                            <input id="f-nickname" type="text" required placeholder="例：阿哲 / Kevin" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gold/30 bg-abyss/75 text-ivory placeholder:text-ivory/30 focus:outline-none focus:border-gold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gold mb-1">年齡 <span class="text-crimson">*</span></label>
+                            <input id="f-age" type="number" min="20" max="65" required placeholder="例：38" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gold/30 bg-abyss/75 text-ivory placeholder:text-ivory/30 focus:outline-none focus:border-gold">
+                        </div>
+                    </div>
+
+                    <!-- 基本資料列 2 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-medium text-gold mb-1">居住地區（台中以北為主）<span class="text-crimson">*</span></label>
+                            <input id="f-region" type="text" required placeholder="例：新竹竹北 / 台北大安 / 台中西屯" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gold/30 bg-abyss/75 text-ivory placeholder:text-ivory/30 focus:outline-none focus:border-gold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gold mb-1">身高 / 體重 <span class="text-crimson">*</span></label>
+                            <input id="f-body" type="text" required placeholder="例：178 cm / 72 kg" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gold/30 bg-abyss/75 text-ivory placeholder:text-ivory/30 focus:outline-none focus:border-gold">
+                        </div>
+                    </div>
+
+                    <!-- 職業與收入 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-medium text-gold mb-1">職業 / 產業 <span class="text-crimson">*</span></label>
+                            <input id="f-job" type="text" required placeholder="例：竹科工程師 / 企業主管 / 醫師" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gold/30 bg-abyss/75 text-ivory placeholder:text-ivory/30 focus:outline-none focus:border-gold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gold mb-1">年收入區間 <span class="text-crimson">*</span></label>
+                            <select id="f-income" required class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gold/30 bg-abyss text-ivory focus:outline-none focus:border-gold">
+                                <option value="">請選擇</option>
+                                <option value="100 萬以下">100 萬以下</option>
+                                <option value="100 - 150 萬">100 - 150 萬</option>
+                                <option value="150 - 200 萬">150 - 200 萬</option>
+                                <option value="200 - 300 萬">200 - 300 萬</option>
+                                <option value="300 萬以上">300 萬以上</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 四大關鍵現況確認 -->
+                    <div class="p-4 rounded-2xl bg-white/[0.03] border border-gold/25 space-y-3.5">
+                        <div class="text-xs font-semibold text-gold flex items-center gap-1.5">
+                            <i class="ph-fill ph-shield-check"></i>
+                            <span>生活現況確認（請誠實填寫）</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-ivory/85 mb-1">是否跟家人同住（重點）<span class="text-crimson">*</span></label>
+                                <select id="f-living" required class="w-full px-3 py-2.5 text-sm rounded-xl border border-gold/30 bg-abyss text-ivory focus:outline-none focus:border-gold">
+                                    <option value="">請選擇</option>
+                                    <option value="自己住（自有房）">自己住（自有房）</option>
+                                    <option value="自己住（租屋）">自己住（租屋）</option>
+                                    <option value="目前跟家人同住，但隨時可搬出">目前跟家人同住，但隨時可搬出</option>
+                                    <option value="與家人同住">與家人同住</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-ivory/85 mb-1">車房狀況 <span class="text-crimson">*</span></label>
+                                <select id="f-carhouse" required class="w-full px-3 py-2.5 text-sm rounded-xl border border-gold/30 bg-abyss text-ivory focus:outline-none focus:border-gold">
+                                    <option value="">請選擇</option>
+                                    <option value="有車有房">有車有房</option>
+                                    <option value="有車（目前無房）">有車（目前無房）</option>
+                                    <option value="無車有房">無車有房</option>
+                                    <option value="目前無車無房">目前無車無房</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-ivory/85 mb-1">婚姻史 <span class="text-crimson">*</span></label>
+                                <select id="f-marriage" required class="w-full px-3 py-2.5 text-sm rounded-xl border border-gold/30 bg-abyss text-ivory focus:outline-none focus:border-gold">
+                                    <option value="">請選擇</option>
+                                    <option value="未婚（無婚姻史）">未婚（無婚姻史）</option>
+                                    <option value="曾有婚姻史（已離婚）">曾有婚姻史（已離婚）</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-ivory/85 mb-1">有無小孩 <span class="text-crimson">*</span></label>
+                                <select id="f-kids" required class="w-full px-3 py-2.5 text-sm rounded-xl border border-gold/30 bg-abyss text-ivory focus:outline-none focus:border-gold">
+                                    <option value="">請選擇</option>
+                                    <option value="沒有小孩，且確定不生">沒有小孩，且確定不生</option>
+                                    <option value="沒有小孩，未來看緣分">沒有小孩，未來看緣分</option>
+                                    <option value="有小孩">有小孩</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- IG 與合盤生日 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-medium text-gold mb-1">你的 IG 帳號（方便互相認識）<span class="text-crimson">*</span></label>
+                            <input id="f-ig" type="text" required placeholder="例：@your_ig_id" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gold/30 bg-abyss/75 text-ivory placeholder:text-ivory/30 focus:outline-none focus:border-gold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gold mb-1">西元出生年月日（歡迎加填時辰／星座）</label>
+                            <input id="f-birthday" type="text" placeholder="例：1988/05/12 午時（選填）" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gold/30 bg-abyss/75 text-ivory placeholder:text-ivory/30 focus:outline-none focus:border-gold">
+                        </div>
+                    </div>
+
+                    <!-- 上傳 1~3 張近照 / 生活照 -->
+                    <div>
+                        <label class="block text-xs font-medium text-gold mb-1.5">附上 1～3 張清晰近照／生活照（選填，建議附圖更有眼緣）</label>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gold/15 hover:bg-gold/25 border border-gold/40 text-xs font-medium text-gold cursor-pointer transition">
+                                <i class="ph ph-images text-base"></i>
+                                <span>選擇照片（最多 3 張）</span>
+                                <input id="f-photos" type="file" accept="image/*" multiple class="hidden" onchange="handleApplicantPhotos(event)">
+                            </label>
+                            <span id="photo-count-hint" class="text-[11px] text-ivory/50">尚未選擇照片</span>
+                        </div>
+                        <div id="applicant-photo-previews" class="flex flex-wrap gap-2.5 mt-3"></div>
+                    </div>
+
+                    <!-- 竹北見面實戰題 -->
+                    <div>
+                        <label class="block text-xs font-medium text-gold mb-1">🚗 竹北見面實戰題 <span class="text-crimson">*</span></label>
+                        <p class="text-[11px] text-ivory/60 mb-1.5">配對後你最快何時能主動開車來竹北見面？如果由你規劃一場竹北／新竹半日體驗約會，你會想帶我去哪裡、吃什麼？（小提醒：我不喝咖啡喔！）</p>
+                        <textarea id="f-dateplan" rows="3" required placeholder="寫下你真實的想法與安排..." class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gold/30 bg-abyss/75 text-ivory placeholder:text-ivory/30 focus:outline-none focus:border-gold resize-none"></textarea>
+                    </div>
+
+                    <!-- 送出按鈕 -->
+                    <div class="pt-2 flex flex-col gap-2.5">
+                        <button id="btn-submit-card" type="submit" class="w-full py-4 rounded-full bg-gradient-to-r from-[#D4A754] via-[#E8C882] to-[#C89643] hover:brightness-110 text-abyss text-sm font-semibold shadow-[0_0_25px_rgba(230,194,122,0.35)] transition flex items-center justify-center gap-2">
+                            <i class="ph-fill ph-paper-plane-tilt text-base"></i>
+                            <span>送出我的認識小卡 ✨</span>
+                        </button>
+                        <button type="button" onclick="switchView('view-matched')" class="w-full py-2 text-xs text-ivory/45 hover:text-gold transition">
+                            返回查看照片與默契分析
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ==================== 畫面 3A-3：認識小卡送出成功 ==================== -->
+        <section id="view-submitted" class="hidden animate-card">
+            <div class="arcana-frame rounded-[2rem] p-8 sm:p-10 text-center">
+                <div class="w-16 h-16 rounded-full bg-jade/15 border border-jade/45 text-jade mx-auto flex items-center justify-center text-3xl mb-5 shadow-[0_0_25px_rgba(52,211,153,0.25)]">
+                    <i class="ph-fill ph-sparkle"></i>
+                </div>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold/10 border border-gold/30 text-gold text-[11px] font-mono mb-3">
+                    通關碼：<span id="submitted-passcode">LOT07-96</span>
+                </div>
+                <h2 class="font-serif text-2xl font-semibold text-ivory mb-3">
+                    你的認識小卡已透過星辰送達 ✨
+                </h2>
+                <p class="text-sm text-ivory/70 leading-relaxed max-w-sm mx-auto mb-7">
+                    謝謝你用心填寫與分享！我會認真看過你的小卡與約會提案，如果我也覺得有眼緣、條件合拍，會主動透過你留下的 <strong class="text-gold">IG</strong> 聯繫你，期待早日在竹北見面！
+                </p>
+                <button onclick="goHome()" class="px-8 py-3 rounded-full border border-gold/40 hover:border-gold text-xs font-medium text-gold transition">
+                    回到首頁
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== 畫面 3B：頻率不同（溫柔告別） ==================== -->
+        <section id="view-unmatched" class="hidden animate-card">
+            <div class="arcana-frame rounded-[2rem] p-8 sm:p-10 text-center">
+                <div class="w-14 h-14 rounded-full bg-gold/10 border border-gold/35 mx-auto flex items-center justify-center text-2xl mb-5">
+                    🌙
+                </div>
+                <h2 class="font-serif text-xl sm:text-2xl font-semibold text-ivory mb-3">
+                    謝謝你認真翻完這副魔法牌
+                </h2>
+                <p class="text-sm text-ivory/65 leading-relaxed max-w-sm mx-auto mb-7">
+                    每個人對生活的步調與期待都不同，雖然我們這次的牌陣方向不太一樣，依然誠摯祝福你遇見最合拍的另一半 ✨
+                </p>
+                <button onclick="goHome()" class="px-8 py-3 rounded-full border border-gold/40 hover:border-gold text-xs font-medium text-gold transition">
+                    回到首頁
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== 彈窗 1：版主個人設定（串接 Google 試算表自動收件） ==================== -->
+    <div id="modal-settings" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div class="bg-velvet w-full max-w-md max-h-[90vh] rounded-[2rem] border border-gold/40 shadow-2xl flex flex-col overflow-hidden animate-card">
+            <div class="px-6 py-4 border-b border-gold/20 flex items-center justify-between shrink-0">
+                <h3 class="font-serif text-lg font-semibold text-gold">我的魔法卡與 Google 自動收件</h3>
+                <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-ivory/75">
+                    <i class="ph ph-x text-base"></i>
+                </button>
+            </div>
+            <form onsubmit="saveSettings(event)" class="p-6 space-y-4 overflow-y-auto text-left">
+                <div class="flex items-center gap-4">
+                    <img id="settings-photo-preview" src="" class="w-16 h-16 rounded-2xl object-cover border border-gold/40" onerror="this.src='./me.jpg'">
+                    <div class="flex-1">
+                        <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gold/15 hover:bg-gold/25 border border-gold/40 text-xs font-medium text-gold cursor-pointer transition">
+                            <i class="ph ph-upload-simple"></i>
+                            <span>從裝置換上我的照片</span>
+                            <input type="file" accept="image/*" class="hidden" onchange="handleHostPhotoUpload(event)">
+                        </label>
+                        <p class="text-[11px] text-ivory/50 mt-1">僅在抽出第七籤達標後才會顯示</p>
+                    </div>
+                </div>
+
+                <!-- Google 試算表與雲端硬碟一鍵串聯區塊 -->
+                <div class="p-3.5 rounded-2xl bg-abyss/75 border border-gold/30 space-y-2.5">
+                    <label class="block text-xs font-semibold text-gold">☁️ Google 試算表收件網址（Web App URL）</label>
+                    <input id="set-google-script" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 text-xs rounded-xl border border-gold/35 bg-velvet text-ivory placeholder:text-ivory/30 focus:outline-none focus:border-gold">
+                    <div class="text-[11px] text-ivory/65 leading-relaxed space-y-1">
+                        <p class="text-gold/90 font-medium">✨ 2 分鐘免費串聯步驟（文字進試算表＋照片進雲端硬碟）：</p>
+                        <p>1. 開啟空白 Google 試算表 → 上方選單點「擴充功能」→「Apps Script」</p>
+                        <p>2. 點下方按鈕複製腳本貼上 → 右上角點「部署」→「新增部署作業」→ 類型選「網頁應用程式」→ 存取權選「所有人」→ 複製產生的網址貼到上方欄位即可！</p>
+                    </div>
+                    <button type="button" onclick="copyAppsScriptCode()" class="w-full py-2 rounded-xl bg-gold/15 hover:bg-gold/25 border border-gold/40 text-gold text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                        <i class="ph ph-copy"></i>
+                        <span>一鍵複製 Google 自動收件腳本</span>
+                    </button>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-ivory/80 mb-1">我的稱呼</label>
+                    <input id="set-name" type="text" required class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gold/25 bg-abyss/80 text-ivory focus:outline-none focus:border-gold">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-ivory/80 mb-1">SSR 魔法卡小簡介</label>
+                    <input id="set-bio" type="text" required class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gold/25 bg-abyss/80 text-ivory focus:outline-none focus:border-gold">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-ivory/80 mb-1">🔒 版主解鎖密碼</label>
+                        <input id="set-passcode" type="text" required placeholder="預設 0707" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gold/25 bg-abyss/80 text-ivory focus:outline-none focus:border-gold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-ivory/80 mb-1">其他默契門檻（%）</label>
+                        <input id="set-threshold" type="number" min="0" max="100" required class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gold/25 bg-abyss/80 text-ivory focus:outline-none focus:border-gold">
+                    </div>
+                </div>
+                <p class="text-[11px] text-ivory/60 leading-relaxed bg-abyss/60 px-3 py-2.5 rounded-xl border border-gold/20">
+                    🎯 <strong class="text-gold">7 大核心把關</strong>：「無孩不生、不跟家人同住、台中以北、主動盡快來竹北見面、大方不 AA、會開車且有車、寵物友善」全數過關才會抽出第七籤。
+                </p>
+                <button type="submit" class="w-full py-3 rounded-full bg-gradient-to-r from-[#D4A754] via-[#E8C882] to-[#C89643] text-abyss text-sm font-semibold transition hover:brightness-110">
+                    儲存設定
+                </button>
+                <div class="pt-3 border-t border-gold/20 space-y-2">
+                    <button type="button" onclick="demoPassMatch()" class="w-full py-2.5 rounded-full bg-crimson/25 hover:bg-crimson/40 border border-gold/35 text-gold text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                        <span>🏮</span>
+                        <span>版主快速體驗：一鍵達標去搖第七籤</span>
+                    </button>
+                    <button type="button" onclick="lockAdminMode(); closeSettingsModal();" class="w-full py-2.5 rounded-full border border-gold/25 hover:bg-white/5 text-ivory/70 text-xs font-medium transition flex items-center justify-center gap-1.5">
+                        <i class="ph ph-lock-simple"></i>
+                        <span>鎖定並隱藏版主後台（切回訪客視角）</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== 彈窗 2：版主密碼解鎖 ==================== -->
+    <div id="modal-admin-auth" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div class="bg-velvet w-full max-w-xs rounded-[2rem] border border-gold/40 shadow-2xl p-6 text-center animate-card">
+            <div class="w-12 h-12 rounded-full bg-gold/15 border border-gold/40 text-gold mx-auto flex items-center justify-center text-xl mb-3">
+                <i class="ph-fill ph-key"></i>
+            </div>
+            <h3 class="font-serif text-lg font-semibold text-ivory mb-1">版主密道解鎖</h3>
+            <p class="text-xs text-ivory/55 mb-4">請輸入版主密碼開啟設定與一鍵試搖<br>（預設密碼：0707）</p>
+            <form onsubmit="verifyAdminPasscode(event)" class="space-y-3">
+                <input id="admin-passcode-input" type="password" inputmode="numeric" required placeholder="輸入密碼" class="w-full px-4 py-2.5 text-center tracking-[0.3em] text-sm rounded-xl border border-gold/35 bg-abyss/80 text-gold focus:outline-none focus:border-gold">
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeAdminAuthModal()" class="flex-1 py-2.5 rounded-full border border-gold/25 text-xs text-ivory/70 hover:bg-white/5 transition">取消</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-full bg-gold text-abyss text-xs font-semibold hover:brightness-110 transition">解鎖後台</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== 輕量提示氣泡（Toast） ==================== -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-gold text-abyss text-xs font-semibold shadow-[0_10px_30px_rgba(0,0,0,0.6)] opacity-0 pointer-events-none transition-all duration-300 translate-y-3">
+    </div>
+
+    <script>
+        // ===== 1. 版主個人設定 =====
+        const DEFAULT_GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKfvbC546-6N69Rb8rVsX1HXdA2ZoJ2rktaqG8B4RjnfCrqJh4Cz5lvGM0ZFubnk7J/exec';
+        let hostConfig = {
+            name: '住竹北的 39 歲女生',
+            bio: '體驗控｜真實直爽，重視相處質感與生活體驗',
+            photo: './me.jpg',
+            googleScriptUrl: DEFAULT_GOOGLE_SCRIPT_URL,
+            threshold: 60,
+            passcode: '0707'
+        };
+        let isAdminUnlocked = false;
+
+        try {
+            const savedConfig = localStorage.getItem('destiny_deck_host_config_v2');
+            if (savedConfig) {
+                const parsed = JSON.parse(savedConfig);
+                hostConfig = {
+                    ...hostConfig,
+                    ...parsed,
+                    googleScriptUrl: (parsed.googleScriptUrl && parsed.googleScriptUrl.trim())
+                        ? parsed.googleScriptUrl.trim()
+                        : DEFAULT_GOOGLE_SCRIPT_URL
+                };
+            }
+        } catch (err) {}
+
+        // ===== 2. 五大能量維度 =====
+        const chapters = [
+            { id: 0, icon: '💬', label: '相處節奏' },
+            { id: 1, icon: '🏡', label: '未來藍圖' },
+            { id: 2, icon: '☀️', label: '生活自律' },
+            { id: 3, icon: '🎡', label: '週末體驗' },
+            { id: 4, icon: '🪙', label: '金錢底氣' }
+        ];
+
+        const romanNumerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+
+        // ===== 3. 10 張專屬魔法牌（完整包含 7 大核心必過關卡，高分位置已打散） =====
+        const cards = [
+            {
+                chapter: 0,
+                arcanaName: '同頻共鳴',
+                arcanaEn: 'I · THE RESONANCE',
+                question: "兩個人意見不同或相處遇到摩擦時，你平常最真實的溝通方式是？",
+                options: [
+                    { text: "先各自冷靜個兩三天，等氣消了再說", score: 2 },
+                    { text: "先穩住情緒、尊重彼此想法與界線，一起討論怎麼調整最舒服", score: 5 },
+                    { text: "大方向男生決定，小事女生配合就好比較省事", score: 0 },
+                    { text: "順其自然吧，通常過陣子大家就會忘記了", score: 1 }
+                ]
+            },
+            {
+                chapter: 0,
+                isCore: true,
+                coreLabel: '主動盡快見面',
+                arcanaName: '奔赴之輪',
+                arcanaEn: 'II · THE CHARIOT',
+                question: "如果我們配對成功、聊起來也順眼，你對「實際見面」的節奏想法是？",
+                options: [
+                    { text: "傾向先在網路上聊一兩個月，完全熟悉再約出來", score: 1, passCore: false },
+                    { text: "看彼此哪天剛好有空順路再說，不急著馬上見", score: 1, passCore: false },
+                    { text: "真實相處比網聊重要！我會主動、盡快安排開車來竹北見面", score: 5, passCore: true },
+                    { text: "等女生主動開口約，或者等有共同活動再碰面", score: 0, passCore: false }
+                ]
+            },
+            {
+                chapter: 1,
+                isCore: true,
+                coreLabel: '無孩且不生',
+                arcanaName: '雙人星域',
+                arcanaEn: 'III · THE STAR',
+                question: "聊個很實際的未來藍圖：關於「有沒有小孩、未來要不要生小孩」？",
+                options: [
+                    { text: "我目前沒有小孩，也確定不打算生，只想好好過兩人世界（扛得住長輩）", score: 5, passCore: true },
+                    { text: "滿喜歡小孩的，未來還是希望能有自己的孩子", score: 0, passCore: false },
+                    { text: "目前還沒想清楚，可能要看父母期待或婚後再決定", score: 0, passCore: false },
+                    { text: "目前已經有小孩了，但未來可以不再生", score: 0, passCore: false }
+                ]
+            },
+            {
+                chapter: 1,
+                isCore: true,
+                coreLabel: '不跟家人同住',
+                arcanaName: '靜謐城堡',
+                arcanaEn: 'IV · THE SANCTUARY',
+                question: "關於居住空間、家庭界線，以及宗教／政治立場的態度是？",
+                options: [
+                    { text: "跟父母同住互相照應滿好的，也能省下不少開銷", score: 0, passCore: false },
+                    { text: "先住家裡存錢，以後有機會再看要不要搬出來", score: 1, passCore: false },
+                    { text: "絕對不跟家人同住、以兩人小家庭為優先，且沒有任何宗教政治狂熱", score: 5, passCore: true },
+                    { text: "家裡有很明確的長輩規範或信仰立場，另一半需要配合", score: 0, passCore: false }
+                ]
+            },
+            {
+                chapter: 2,
+                isCore: true,
+                coreLabel: '台中以北',
+                arcanaName: '北方星圖',
+                arcanaEn: 'V · THE COMPASS',
+                question: "我目前住竹北，你平常的生活圈與居住地大概在哪個範圍呢？",
+                options: [
+                    { text: "彰化以南、東部、外島或長期在海外工作", score: 0, passCore: false },
+                    { text: "新竹／竹北、桃園或苗栗，開車見面超方便", score: 5, passCore: true },
+                    { text: "雙北、基隆或台中，在台中以北生活圈內，開車來往很輕鬆", score: 5, passCore: true },
+                    { text: "經常跨國或全台各地跑，不太固定在北部或中部", score: 1, passCore: false }
+                ]
+            },
+            {
+                chapter: 2,
+                arcanaName: '生命力之焰',
+                arcanaEn: 'VI · THE SUN',
+                question: "關於運動習慣與健康管理，如果另一半想一起運動，你的狀態是？",
+                options: [
+                    { text: "工作太忙了，基本上很久沒運動，作息也比較不固定", score: 1 },
+                    { text: "有固定運動習慣、不抽菸，而且很樂意耐心帶另一半一起練", score: 5 },
+                    { text: "有自己運動的習慣，但比較喜歡獨自練不想被打擾", score: 3 },
+                    { text: "偶爾想到才動一下，放假比較喜歡待在家追劇", score: 2 }
+                ]
+            },
+            {
+                chapter: 3,
+                arcanaName: '探索者之杖',
+                arcanaEn: 'VII · THE EXPLORER',
+                question: "休假時，你比較擅長或喜歡哪種週末相處模式？",
+                options: [
+                    { text: "比較宅，放假只想在家打電動或補眠，不太愛排行程", score: 1 },
+                    { text: "妳負責排行程，我負責配合出席就好，平常也不太下廚", score: 2 },
+                    { text: "喜歡一起體驗新鮮事！我會主動排行程開車帶妳去，平常也會煮飯料理", score: 5 },
+                    { text: "看活動內容，如果是我沒興趣的會請妳自己跟朋友去", score: 2 }
+                ]
+            },
+            {
+                chapter: 3,
+                isCore: true,
+                coreLabel: '寵物友善',
+                arcanaName: '毛孩守護靈',
+                arcanaEn: 'VIII · THE FAMILIAR',
+                question: "平常家裡有沒有養什麼寵物？或者對毛孩、小動物的想法是？",
+                options: [
+                    { text: "不太喜歡小動物，也比較介意寵物掉毛或進家門", score: 0, passCore: false },
+                    { text: "有養寵物（狗狗、貓咪或其他毛孩）！很享受有毛孩陪伴的生活", score: 5, passCore: true },
+                    { text: "遠遠看覺得可愛，但如果真的要一起生活或照顧沒辦法", score: 0, passCore: false },
+                    { text: "目前自己沒養，但本身很喜歡小動物，對毛孩非常友善", score: 5, passCore: true }
+                ]
+            },
+            {
+                chapter: 4,
+                isCore: true,
+                coreLabel: '大方不 AA',
+                arcanaName: '豐盛金幣',
+                arcanaEn: 'IX · THE ABUNDANCE',
+                question: "兩個人約會吃飯、出遊（包含油錢與停車費），你對買單的真實習慣是？",
+                options: [
+                    { text: "我習慣全部精準 AA 制，連油錢零頭都算清楚最公平", score: 0, passCore: false },
+                    { text: "大方主動買單不走 AA，小錢不計較，願意為喜歡的人付出", score: 5, passCore: true },
+                    { text: "誰提議去吃的就誰付錢，或是記帳月底一起結算", score: 1, passCore: false },
+                    { text: "第一次見面我付，之後就固定一半一半", score: 1, passCore: false }
+                ]
+            },
+            {
+                chapter: 4,
+                isCore: true,
+                coreLabel: '會開車且有車',
+                arcanaName: '啟程座駕',
+                arcanaEn: 'X · THE FORTUNE',
+                question: "很務實地聊一下目前的交通與資產狀況（有房更加分）？",
+                options: [
+                    { text: "目前沒有車，或平常不太會開車，習慣搭大眾運輸", score: 0, passCore: false },
+                    { text: "會開車且自己有車，也有穩定儲蓄與理財紀律", score: 4, passCore: true },
+                    { text: "會開車、有車也有自己的房產，生活基礎很穩健", score: 5, passCore: true },
+                    { text: "有駕照但很久沒上路，家裡的車偶爾才能借", score: 0, passCore: false }
+                ]
+            }
+        ];
+
+        // ===== 4. 狀態變數 =====
+        let currentCardIndex = 0;
+        let userAnswers = new Array(cards.length).fill(null);
+        let isCardFlipping = false;
+        let isDrawingLot = false;
+        let lastMatchResult = { total: 0, dims: [], corePassed: false, coreDetails: [], passCode: '' };
+        let applicantPhotos = []; // 對方上傳的壓縮後 base64 照片（最多 3 張）
+
+        function persistState() {
+            try {
+                localStorage.setItem('destiny_deck_host_config_v2', JSON.stringify(hostConfig));
+            } catch (err) {}
+        }
+
+        // ===== 5. 視圖切換與輕提示 =====
+        function switchView(viewId) {
+            ['view-welcome', 'view-spread', 'view-chat', 'view-draw-lot', 'view-matched', 'view-profile-form', 'view-submitted', 'view-unmatched'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+            const target = document.getElementById(viewId);
+            if (target) {
+                target.classList.remove('hidden');
+                target.classList.remove('animate-card');
+                void target.offsetWidth;
+                target.classList.add('animate-card');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goHome() {
+            switchView('view-welcome');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+            }, 2800);
+        }
+
+        function safeCopyText(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('已複製通關碼：' + text);
+            } catch (err) {
+                showToast('通關碼：' + text);
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // ===== 6. 版主密道解鎖 =====
+        function openAdminAuthModal() {
+            document.getElementById('admin-passcode-input').value = '';
+            const modal = document.getElementById('modal-admin-auth');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('admin-passcode-input').focus(), 100);
+        }
+
+        function closeAdminAuthModal() {
+            const modal = document.getElementById('modal-admin-auth');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function verifyAdminPasscode(e) {
+            e.preventDefault();
+            const input = document.getElementById('admin-passcode-input').value.trim();
+            if (input === hostConfig.passcode) {
+                isAdminUnlocked = true;
+                document.getElementById('btn-admin-unlock').classList.add('hidden');
+                document.getElementById('admin-controls').classList.remove('hidden');
+                document.getElementById('admin-controls').classList.add('flex');
+                closeAdminAuthModal();
+                showToast('版主後台已解鎖 🔓');
+            } else {
+                showToast('密碼不對喔，再試一次 🔑');
+            }
+        }
+
+        function lockAdminMode() {
+            isAdminUnlocked = false;
+            document.getElementById('btn-admin-unlock').classList.remove('hidden');
+            document.getElementById('admin-controls').classList.add('hidden');
+            document.getElementById('admin-controls').classList.remove('flex');
+            showToast('已切換回訪客視角 🔒');
+        }
+
+        // ===== 7. 魔法牌陣抽牌與 3D 翻牌流程 =====
+        function openCardSpread() {
+            currentCardIndex = 0;
+            userAnswers = new Array(cards.length).fill(null);
+            switchView('view-spread');
+        }
+
+        function pickInitialSpread() {
+            switchView('view-chat');
+            const inner = document.getElementById('magic-card-inner');
+            // 先從牌背開始，再華麗 3D 翻轉揭曉第一張牌
+            inner.classList.add('is-flipped');
+            renderCardContent();
+            setTimeout(() => {
+                inner.classList.remove('is-flipped');
+            }, 260);
+        }
+
+        function renderStarProgress() {
+            const container = document.getElementById('star-progress');
+            container.innerHTML = cards.map((_, idx) => {
+                if (idx < currentCardIndex) {
+                    return `<span class="text-gold text-xs transition-all">✦</span>`;
+                } else if (idx === currentCardIndex) {
+                    return `<span class="text-gold text-sm drop-shadow-[0_0_8px_rgba(230,194,122,0.9)] scale-125 transition-all">✦</span>`;
+                } else {
+                    return `<span class="text-gold/25 text-[10px] transition-all">✧</span>`;
+                }
+            }).join('');
+        }
+
+        function renderCardContent() {
+            const card = cards[currentCardIndex];
+            const ch = chapters[card.chapter];
+
+            renderStarProgress();
+            document.getElementById('card-roman-counter').textContent = romanNumerals[currentCardIndex];
+            document.getElementById('card-chapter-icon').textContent = ch.icon;
+            document.getElementById('card-arcana-name').textContent = card.arcanaName;
+            document.getElementById('card-arcana-en').textContent = card.arcanaEn;
+            document.getElementById('card-question').textContent = card.question;
+            document.getElementById('btn-prev-card').disabled = currentCardIndex === 0;
+
+            const optionsEl = document.getElementById('card-options');
+            optionsEl.innerHTML = card.options.map((opt, idx) => {
+                const isSelected = userAnswers[currentCardIndex] === idx;
+                return `
+                    <button type="button" onclick="selectOption(${idx})"
+                        class="rune-choice ${isSelected ? 'selected' : ''} w-full text-left px-4 py-3.5 rounded-2xl text-sm leading-relaxed flex items-center justify-between gap-3 text-ivory/90">
+                        <span class="flex items-start gap-2.5">
+                            <span class="text-gold/75 text-xs mt-1 shrink-0">✧</span>
+                            <span>${opt.text}</span>
+                        </span>
+                        <span class="shrink-0 text-gold text-sm ${isSelected ? 'opacity-100' : 'opacity-0'} transition-opacity">
+                            <i class="ph-fill ph-sparkle"></i>
+                        </span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function flipToCard(targetIndex) {
+            if (isCardFlipping) return;
+            isCardFlipping = true;
+            const inner = document.getElementById('magic-card-inner');
+            // 翻回燙金魔法陣牌背
+            inner.classList.add('is-flipped');
+
+            setTimeout(() => {
+                currentCardIndex = targetIndex;
+                renderCardContent();
+                // 再翻開下一張魔法卡
+                setTimeout(() => {
+                    inner.classList.remove('is-flipped');
+                    isCardFlipping = false;
+                }, 140);
+            }, 340);
+        }
+
+        function selectOption(optIdx) {
+            if (isCardFlipping) return;
+            userAnswers[currentCardIndex] = optIdx;
+            renderCardContent();
+
+            setTimeout(() => {
+                if (currentCardIndex < cards.length - 1) {
+                    flipToCard(currentCardIndex + 1);
+                } else {
+                    finishCards();
+                }
+            }, 220);
+        }
+
+        function prevCard() {
+            if (currentCardIndex > 0 && !isCardFlipping) {
+                flipToCard(currentCardIndex - 1);
+            }
+        }
+
+        // ===== 8. 計算 7 大核心與 5 維能量 =====
+        function finishCards() {
+            let rawScore = 0;
+            const dimScores = [0, 0, 0, 0, 0];
+            let coreAllPassed = true;
+            const coreDetails = [];
+
+            cards.forEach((card, idx) => {
+                const ansIdx = userAnswers[idx];
+                const chosen = ansIdx !== null ? card.options[ansIdx] : null;
+                const sc = chosen ? chosen.score : 0;
+                rawScore += sc;
+                dimScores[card.chapter] += sc;
+
+                if (card.isCore) {
+                    const passed = Boolean(chosen && chosen.passCore);
+                    if (!passed) coreAllPassed = false;
+                    coreDetails.push({ label: card.coreLabel, passed });
+                }
+            });
+
+            const totalPercent = Math.round((rawScore / 50) * 100);
+            const passCode = `LOT07-${totalPercent}`;
+
+            lastMatchResult = {
+                total: totalPercent,
+                dims: chapters.map((ch, i) => ({
+                    label: `${ch.icon} ${ch.label}`,
+                    percent: Math.round((dimScores[i] / 10) * 100)
+                })),
+                corePassed: coreAllPassed,
+                coreDetails,
+                passCode
+            };
+
+            document.getElementById('lot-cylinder-stage').classList.remove('hidden');
+            document.getElementById('lot-result-stage').classList.add('hidden');
+            document.getElementById('cylinder-wrapper').classList.remove('animate-shake');
+            document.getElementById('lucky-stick').classList.remove('animate-stick-pop');
+            switchView('view-draw-lot');
+        }
+
+        function demoPassMatch() {
+            closeSettingsModal();
+            userAnswers = cards.map(card => {
+                let bestIdx = 0;
+                let bestScore = -1;
+                card.options.forEach((opt, i) => {
+                    if (opt.score > bestScore) {
+                        bestScore = opt.score;
+                        bestIdx = i;
+                    }
+                });
+                return bestIdx;
+            });
+            finishCards();
+            showToast('已套用核心滿分，點擊籤筒搖出第七籤 🏮');
+        }
+
+        // ===== 9. 鎮海宮搖籤互動 =====
+        function setElementText(id, text) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = text;
+        }
+
+        function drawFortuneStick() {
+            if (isDrawingLot) return;
+            isDrawingLot = true;
+
+            const cylinder = document.getElementById('cylinder-wrapper');
+            const stick = document.getElementById('lucky-stick');
+            if (cylinder) cylinder.classList.add('animate-shake');
+            if (stick) stick.classList.add('animate-stick-pop');
+
+            setTimeout(() => {
+                try {
+                    document.getElementById('lot-cylinder-stage').classList.add('hidden');
+                    document.getElementById('lot-result-stage').classList.remove('hidden');
+
+                    const isPassed = lastMatchResult.corePassed && lastMatchResult.total >= hostConfig.threshold;
+
+                    if (isPassed) {
+                        setElementText('lot-title', '第七籤');
+                        setElementText('lot-subtitle', '乙丑屬金利秋 宜其西方');
+                        setElementText('lot-poem-1', '雲開月出見分明');
+                        setElementText('lot-poem-2', '不須進退向前程');
+                        setElementText('lot-poem-3', '婚姻皆由天註定');
+                        setElementText('lot-poem-4', '和合清吉萬事成');
+                        setElementText('lot-seal', '和合清吉');
+                        setElementText(
+                            'lot-explanation',
+                            '雲開月出，大放光明！你在她最在意的 7 大核心生活共識（包含主動來竹北見面與寵物友善）全數契合（能量默契 ' +
+                            lastMatchResult.total +
+                            '%），快解除她的照片封印、遞出你的認識小卡吧！'
+                        );
+                        setElementText('btn-after-lot-text', '承接好籤，解除照片封印 ✨');
+                    } else {
+                        setElementText('lot-title', '緣淺靜候籤');
+                        setElementText('lot-subtitle', '順其自然 各自安好');
+                        setElementText('lot-poem-1', '春風拂面各自忙');
+                        setElementText('lot-poem-2', '山海殊途莫勉強');
+                        setElementText('lot-poem-3', '緣分自有天安排');
+                        setElementText('lot-poem-4', '靜待同頻遇良緣');
+                        setElementText('lot-seal', '靜候佳緣');
+                        setElementText(
+                            'lot-explanation',
+                            '從牌陣與核心共識看來，我們對未來的節奏與期待不太相同。與其勉強磨合彼此消耗，不如溫柔祝福，把時間留給更合拍的人。'
+                        );
+                        setElementText('btn-after-lot-text', '收下祝福');
+                    }
+                } finally {
+                    isDrawingLot = false;
+                }
+            }, 1050);
+        }
+
+        function proceedAfterLot() {
+            const isPassed = lastMatchResult.corePassed && lastMatchResult.total >= hostConfig.threshold;
+            if (isPassed) {
+                prepareMatchedView();
+                switchView('view-matched');
+            } else {
+                switchView('view-unmatched');
+            }
+        }
+
+        // ===== 10. SSR 燙金照解封與 Google 表單導向 =====
+        function prepareMatchedView() {
+            document.getElementById('match-percent').textContent = lastMatchResult.total;
+            document.getElementById('pass-code-text').textContent = lastMatchResult.passCode;
+            const img = document.getElementById('host-photo-img');
+            img.src = hostConfig.photo;
+            img.classList.add('photo-blur');
+            img.classList.remove('photo-clear');
+            document.getElementById('polaroid-overlay').classList.remove('opacity-0', 'pointer-events-none');
+
+            document.getElementById('host-name-display').textContent = hostConfig.name;
+            document.getElementById('host-bio-display').textContent = hostConfig.bio;
+
+            document.getElementById('core-pass-badges').innerHTML = lastMatchResult.coreDetails.map(c => `
+                <span class="px-2.5 py-1 rounded-full bg-jade/10 border border-jade/35 text-jade text-[11px] font-medium">✦ ${c.label}</span>
+            `).join('');
+
+            document.getElementById('vibe-bars').innerHTML = lastMatchResult.dims.map(d => `
+                <div>
+                    <div class="flex justify-between text-ivory/80 mb-1">
+                        <span>${d.label}</span>
+                        <span class="font-medium text-gold">${d.percent}%</span>
+                    </div>
+                    <div class="h-1.5 rounded-full bg-white/10 overflow-hidden">
+                        <div class="h-full rounded-full bg-gradient-to-r from-[#C89643] to-[#F3D89B] transition-all duration-700" style="width: ${d.percent}%"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function revealHostPhoto() {
+            const img = document.getElementById('host-photo-img');
+            const overlay = document.getElementById('polaroid-overlay');
+            img.classList.remove('photo-blur');
+            img.classList.add('photo-clear');
+            overlay.classList.add('opacity-0', 'pointer-events-none');
+        }
+
+        function copyPassCode() {
+            safeCopyText(lastMatchResult.passCode || 'LOT07-96');
+        }
+
+        // ===== 10.5 站內魔法認識小卡填寫、照片壓縮與 Google 試算表直連 =====
+        function goToProfileForm() {
+            applicantPhotos = [];
+            renderApplicantPhotoPreviews();
+            const form = document.getElementById('applicant-form');
+            if (form) form.reset();
+            switchView('view-profile-form');
+        }
+
+        // 將照片適度壓縮至寬度 960px 以內，確保上傳 Google 雲端硬碟快速順暢
+        function compressImageFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const maxSide = 960;
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxSide || h > maxSide) {
+                            if (w > h) {
+                                h = Math.round((h * maxSide) / w);
+                                w = maxSide;
+                            } else {
+                                w = Math.round((w * maxSide) / h);
+                                h = maxSide;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', 0.78));
+                    };
+                    img.onerror = reject;
+                    img.src = ev.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleApplicantPhotos(e) {
+            const files = Array.from(e.target.files || []);
+            if (!files.length) return;
+            const remaining = 3 - applicantPhotos.length;
+            if (remaining <= 0) {
+                showToast('最多上傳 3 張照片喔！');
+                e.target.value = '';
+                return;
+            }
+            const toProcess = files.slice(0, remaining);
+            showToast('正在處理照片...');
+            for (const file of toProcess) {
+                try {
+                    const dataUrl = await compressImageFile(file);
+                    applicantPhotos.push(dataUrl);
+                } catch (err) {}
+            }
+            e.target.value = '';
+            renderApplicantPhotoPreviews();
+            showToast('照片已就緒 ✨');
+        }
+
+        function removeApplicantPhoto(idx) {
+            applicantPhotos.splice(idx, 1);
+            renderApplicantPhotoPreviews();
+        }
+
+        function renderApplicantPhotoPreviews() {
+            const container = document.getElementById('applicant-photo-previews');
+            const hint = document.getElementById('photo-count-hint');
+            if (!container || !hint) return;
+            hint.textContent = applicantPhotos.length ? `已選擇 ${applicantPhotos.length} / 3 張照片` : '尚未選擇照片';
+            container.innerHTML = applicantPhotos.map((src, idx) => `
+                <div class="relative w-20 h-20 rounded-xl overflow-hidden border border-gold/40">
+                    <img src="${src}" class="w-full h-full object-cover">
+                    <button type="button" onclick="removeApplicantPhoto(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-abyss/80 text-ivory text-[10px] flex items-center justify-center hover:bg-crimson">✕</button>
+                </div>
+            `).join('');
+        }
+
+        async function submitProfileCard(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-submit-card');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="ph ph-spinner animate-spin text-base"></i><span>星辰傳送中，請稍候...</span>';
+
+            const payload = {
+                passCode: lastMatchResult.passCode || 'LOT07-96',
+                matchScore: lastMatchResult.total || 0,
+                nickname: document.getElementById('f-nickname').value.trim(),
+                age: document.getElementById('f-age').value.trim(),
+                region: document.getElementById('f-region').value.trim(),
+                bodyStats: document.getElementById('f-body').value.trim(),
+                job: document.getElementById('f-job').value.trim(),
+                income: document.getElementById('f-income').value,
+                livingWithFamily: document.getElementById('f-living').value,
+                carHouse: document.getElementById('f-carhouse').value,
+                marriageHistory: document.getElementById('f-marriage').value,
+                hasKids: document.getElementById('f-kids').value,
+                igHandle: document.getElementById('f-ig').value.trim(),
+                birthday: document.getElementById('f-birthday').value.trim(),
+                datePlan: document.getElementById('f-dateplan').value.trim(),
+                photos: applicantPhotos
+            };
+
+            const scriptUrl = (hostConfig.googleScriptUrl || '').trim();
+            try {
+                if (scriptUrl) {
+                    await fetch(scriptUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload)
+                    });
+                    showToast('已送出至她的專屬收件匣 ✨');
+                } else {
+                    // 尚未綁定 Google 收件網址時的展示模式
+                    await new Promise(r => setTimeout(r, 600));
+                    showToast('目前為展示模式（填入 Google 收件網址後即會正式存檔）');
+                }
+                document.getElementById('submitted-passcode').textContent = payload.passCode;
+                switchView('view-submitted');
+            } catch (err) {
+                showToast('傳送時遇到一點網路波動，請再試一次！');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="ph-fill ph-paper-plane-tilt text-base"></i><span>送出我的認識小卡 ✨</span>';
+            }
+        }
+
+        // 一鍵複製 Google Apps Script 自動收件程式碼（文字存試算表＋照片存 Google 雲端硬碟）
+        function copyAppsScriptCode() {
+            const scriptCode = [
+                'function doPost(e) {',
+                '  try {',
+                '    var data = JSON.parse(e.postData.contents);',
+                '    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();',
+                '    if (sheet.getLastRow() === 0) {',
+                '      sheet.appendRow([',
+                '        "填寫時間", "第七籤通關碼", "能量默契%", "稱呼", "年齡", "居住地區",',
+                '        "身高體重", "職業", "年收入", "是否跟家人同住", "車房狀況",',
+                '        "婚姻史", "有無小孩", "IG 帳號", "出生年月日/時辰", "竹北見面與約會提案", "照片雲端連結"',
+                '      ]);',
+                '    }',
+                '    var photoLinks = [];',
+                '    if (data.photos && data.photos.length > 0) {',
+                '      var folderName = "竹北魔法牌陣_認識小卡照片";',
+                '      var folders = DriveApp.getFoldersByName(folderName);',
+                '      var folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(folderName);',
+                '      for (var i = 0; i < data.photos.length; i++) {',
+                '        var parts = data.photos[i].split(",");',
+                '        var mimeMatch = parts[0].match(/:(.*?);/);',
+                '        var contentType = mimeMatch ? mimeMatch[1] : "image/jpeg";',
+                '        var decoded = Utilities.base64Decode(parts[1]);',
+                '        var fileName = (data.nickname || "guest") + "_" + new Date().getTime() + "_" + (i + 1) + ".jpg";',
+                '        var blob = Utilities.newBlob(decoded, contentType, fileName);',
+                '        var file = folder.createFile(blob);',
+                '        photoLinks.push(file.getUrl());',
+                '      }',
+                '    }',
+                '    sheet.appendRow([',
+                '      new Date(), data.passCode, data.matchScore + "%", data.nickname, data.age, data.region,',
+                '      data.bodyStats, data.job, data.income, data.livingWithFamily, data.carHouse,',
+                '      data.marriageHistory, data.hasKids, data.igHandle, data.birthday, data.datePlan,',
+                '      photoLinks.join("\\n")',
+                '    ]);',
+                '    return ContentService.createTextOutput(JSON.stringify({ status: "ok" })).setMimeType(ContentService.MimeType.JSON);',
+                '  } catch (err) {',
+                '    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: err.toString() })).setMimeType(ContentService.MimeType.JSON);',
+                '  }',
+                '}'
+            ].join('\n');
+
+            const textarea = document.createElement('textarea');
+            textarea.value = scriptCode;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('已複製 Google 自動收件腳本！直接貼到試算表的 Apps Script 即可 📋');
+            } catch (err) {
+                showToast('複製失敗，請再試一次');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // ===== 11. 版主個人設定彈窗 =====
+        function openSettingsModal() {
+            document.getElementById('settings-photo-preview').src = hostConfig.photo;
+            document.getElementById('set-google-script').value = hostConfig.googleScriptUrl || '';
+            document.getElementById('set-name').value = hostConfig.name;
+            document.getElementById('set-bio').value = hostConfig.bio;
+            document.getElementById('set-threshold').value = hostConfig.threshold;
+            document.getElementById('set-passcode').value = hostConfig.passcode;
+
+            const modal = document.getElementById('modal-settings');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('modal-settings');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleHostPhotoUpload(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                hostConfig.photo = ev.target.result;
+                document.getElementById('settings-photo-preview').src = hostConfig.photo;
+                showToast('照片已預覽，記得按下方「儲存設定」喔');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveSettings(e) {
+            e.preventDefault();
+            hostConfig.googleScriptUrl = document.getElementById('set-google-script').value.trim();
+            hostConfig.name = document.getElementById('set-name').value.trim();
+            hostConfig.bio = document.getElementById('set-bio').value.trim();
+            hostConfig.threshold = Number(document.getElementById('set-threshold').value) || 60;
+            hostConfig.passcode = document.getElementById('set-passcode').value.trim() || '0707';
+            persistState();
+            closeSettingsModal();
+            showToast('魔法卡與 Google 自動收件設定已儲存 ✨');
+        }
+    </script>
+</body>
+</html>
